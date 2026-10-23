@@ -2,12 +2,18 @@
 
 Build a script interface with Project UAI UI LIB, add UAI to a host script, or
 connect your own library window to UAI's conversations and tools. This guide
-documents **embedding SDK 1.0.0** in **Project UAI 2.1.0**, alongside **UI LIB
-1.2.1**. SDK metadata is exposed through `uai.sdk`; UI LIB remains a separate
-bundle with its own version and lifetime.
+documents **embedding SDK 1.0.0** in **Project UAI 3.6.6 (October 23, 2026)**,
+alongside **UI LIB 1.4.0**. SDK metadata is exposed through `uai.sdk`; UI LIB
+remains a separate bundle with its own version and lifetime.
 
-Start with [the complete workbench example](../examples/embedding/README.md) for
-working code. Use [the UI library reference](UI_LIBRARY.md) for every control,
+The 3.0.0 client improves shared tool validation, source-analysis reuse and
+resumable results without changing the SDK version. Host integrations still
+own their scopes and cleanup; inspect returned status and continuation metadata
+before following up on a tool call. See the [release notes](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/CHANGELOG.md) and
+[focused verification record](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.0.0.md).
+
+Start with [the complete workbench example](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/README.md) for
+working code. Use [the UI library reference](Project-UAI-UI-LIB) for every control,
 window option, configuration method, and cleanup method. This document explains
 how those pieces fit into an application, including the runtime APIs that the
 standalone UI library does not provide.
@@ -79,7 +85,7 @@ an agent-held tool reference point at a destroyed TextBox.
 | Roblox client with executor HTTP and `loadstring` | Load the published bundle | Normal supported loader path; features depend on detected capabilities |
 | Roblox Studio LocalScript with a checked-in ModuleScript | Require the UI bundle locally | The remote executor loader is not a normal LocalScript setup; use a deliberate repository integration for runtime/network changes |
 | LuaJIT offline harness | Behavioral examples with Roblox mocks | Runtime and scenario verification with mocked services/providers |
-| Web browser | Cannot execute the Roblox Lua bundle | Connect through the web bridge; see [bridge documentation](../bridge/README.md) |
+| Web browser | Cannot execute the Roblox Lua bundle | Connect through the web bridge; see [bridge documentation](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/bridge/README.md) |
 
 For an executor loader, the host must supply the HTTP and compilation functions
 used by that loader. A failed download or compile should be reported. Falling
@@ -122,7 +128,7 @@ assert(uai and uai.alive, "UAI did not start; inspect the console error")
 ```
 
 These short snippets assume successful HTTP and compilation. The
-[launcher](../examples/embedding/launcher.lua) supplies explicit download,
+[launcher](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/launcher.lua) supplies explicit download,
 compile, and startup checks for a complete example.
 
 ### Reuse without toggling
@@ -298,7 +304,7 @@ end
 -- Call scope.destroy() when this host integration ends.
 ```
 
-Use [sdk.lua](../examples/embedding/sdk.lua) for a complete executable entry
+Use [sdk.lua](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/sdk.lua) for a complete executable entry
 point with checked downloads, a read-only host tool, events, explicit requests,
 and teardown. [Requests](#requests) documents results and cancellation;
 [Ownership and shutdown](#ownership-and-shutdown) defines scopes. Provider
@@ -624,7 +630,7 @@ an additional final message.
 Buffered Roblox HTTP responses arrive as complete bodies. A custom text control
 cannot show tokens before the transport delivers them. Genuine streaming uses a
 compatible UAI WebSocket gateway or the web relay. See
-[provider compatibility](PROVIDER_COMPATIBILITY.md).
+[provider compatibility](Provider-compatibility-and-WebSockets).
 
 ### Bound the view
 
@@ -745,7 +751,7 @@ sets `additionalProperties = false`, and it does not implement a general
 `pattern`, `oneOf`, or conditional-schema engine. Validate unknown keys, target
 identity, cross-field relationships, and authorization in your domain operation.
 
-The [workbench model](../examples/embedding/host_tools.lua) checks its patch shape,
+The [workbench model](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/host_tools.lua) checks its patch shape,
 unknown keys, nonblank title, boolean type, and integer range. Both manual form
 submission and `workbench_configure` use that same validation. Its schema helps
 the agent form a valid call; the model is the shared application boundary.
@@ -779,10 +785,15 @@ domain validation and any game/server authorization appropriate to the action.
 
 ### Work that yields or changes the world
 
-Check `ctx.aborted()` before effects and after every yield. For an operation on a
-selected instance or document, capture its exact identity/revision, then check
-that state again immediately before applying changes. An approval may remain
-pending while the game changes.
+Check `ctx.aborted()` before effects and after every yield. Stop or scope/permission
+revocation ends the dispatch wait promptly without closing a native continuation.
+Late progress/results are discarded, and restoring permission cannot revive the
+old invocation. Dynamic timeout functions must return positive finite seconds;
+invalid values use the configured deadline, or 25 seconds if that is also invalid.
+
+For an operation on a selected instance or document, capture its exact identity/
+revision, then check that state again immediately before applying changes. An
+approval may remain pending while the game changes.
 
 Use `prepare` for read-only binding of a concrete target or plan before approval,
 then validate that binding in `run`. Preparation is not a place for effects: it
@@ -815,8 +826,11 @@ The base modes are:
 
 Per-tool rules can be `allow`, `ask`, or `deny`, and override the base decision
 in permission checks. Exact names win over prefix rules ending in `*`; otherwise
-the most specific matching prefix wins. Read-only discovery still omits
-non-read tools. Capability, disabled-group, and session-scope checks also apply.
+the most specific matching prefix wins. Tool discovery uses the same decision as
+dispatch: read-only mode omits writes unless a specific rule allows them or asks
+for approval. Capability, disabled-group, and session-scope checks also apply.
+Approval timeouts and cancelled prompts are reported separately from user denials;
+none executes the pending call or creates a remembered denial.
 
 For a narrowly scoped workbench conversation:
 
@@ -837,6 +851,10 @@ Filters constrain tool access; they do not create separate provider credentials
 or a separate client configuration.
 
 Permission methods are exposed through `uai.permissions`:
+
+Since 2.7.0, new configurations default to `full` (**Allow everything**). Existing
+saved modes and per-tool rules remain effective. Hosts can explicitly select a
+different base mode through `setMode`; UI-free boot uses the same configuration.
 
 | Method | Behavior |
 | --- | --- |
@@ -897,9 +915,12 @@ Registering `onError` alone does not collect runtime failures.
 `preRequest` uses **`payload.request`**, not `payload.body`. Useful request
 members are `messages`, `tools`, `toolChoice`, `stream`, `temperature`,
 `maxTokens`, and `extra`. These are the runtime request fields before a provider
-adapter constructs its wire body. Hooks can run more than once during a turn or
-fallback; make transforms idempotent. Do not append the same instruction on every
-retry without checking whether it already exists.
+adapter constructs its wire body. Hooks can run more than once during a turn,
+fallback or context recovery. Each attempt starts with fresh messages and tool
+schemas; in-place request edits do not change saved history, registered tools or
+later attempts. The prompt identifies the provider/model receiving that attempt.
+Keep external side effects idempotent. Cancellation during a hook prevents dispatch,
+and a replacement request's `onFrame` callback applies to that attempt.
 
 Replacing `payload.record` does not switch the captured provider in the current
 request path. Records are shared live configuration; mutating one can affect
@@ -976,7 +997,7 @@ after the user applies it.
 `api = "openai"` selects Chat Completions; `api = "anthropic"` selects Messages.
 Auth style, model IDs, extra headers/parameters, local endpoint requirements,
 and WebSocket behavior are covered in
-[Provider compatibility and WebSockets](PROVIDER_COMPATIBILITY.md). A normal
+[Provider compatibility and WebSockets](Provider-compatibility-and-WebSockets). A normal
 HTTP provider is not a UAI WebSocket gateway. Do not derive `wsUrl` by replacing
 the URL scheme.
 
@@ -1023,9 +1044,9 @@ The complete example is split into three files:
 
 | File | Contract |
 | --- | --- |
-| [host_tools.lua](../examples/embedding/host_tools.lua) | Returns `install(uai)`; installs a validated local model and two tools once per client |
-| [assistant_panel.lua](../examples/embedding/assistant_panel.lua) | Returns `createPanel(uai, UI, options)`; constructs a declarative UI LIB view and returns `window, session` |
-| [launcher.lua](../examples/embedding/launcher.lua) | Loads/reuses the runtime, loads UI/modules from one revision, composes them, returns the handles |
+| [host_tools.lua](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/host_tools.lua) | Returns `install(uai)`; installs a validated local model and two tools once per client |
+| [assistant_panel.lua](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/assistant_panel.lua) | Returns `createPanel(uai, UI, options)`; constructs a declarative UI LIB view and returns `window, session` |
+| [launcher.lua](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/launcher.lua) | Loads/reuses the runtime, loads UI/modules from one revision, composes them, returns the handles |
 
 The model exposes `read()`, `update(patch)`, and `subscribe(callback)`. The view
 does not own or replace it. Tool callbacks call the same model methods as the
@@ -1045,7 +1066,7 @@ example's host API, not functions added to UAI or UI LIB.
 - **Lifecycle:** owned signal subscriptions, one pending paint task, replacement
   by a stable window ID, and closure when the supplied client unloads.
 
-Open the [example walkthrough](../examples/embedding/README.md) for the loader,
+Open the [example walkthrough](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/README.md) for the loader,
 factory options, stable control IDs, and manual scenarios.
 
 ### Bind state without feedback loops
@@ -1071,9 +1092,9 @@ For example, a section factory can return a table of controls and a refresh
 function while the window remains responsible for its subscriptions.
 
 The expanded UI guide includes
-[application patterns](UI_LIBRARY.md#application-patterns),
-[configuration](UI_LIBRARY.md#configuration), and
-[runtime integration](UI_LIBRARY.md#runtime-integration) examples.
+[application patterns](Project-UAI-UI-LIB#application-patterns),
+[configuration](Project-UAI-UI-LIB#configuration), and
+[runtime integration](Project-UAI-UI-LIB#runtime-integration) examples.
 
 ### Parenting and branding
 
@@ -1089,7 +1110,7 @@ layout has room. Keep text navigation and the fixed attribution. Exposed
 reparenting or styling them bypasses the library's ownership and layout rules.
 
 There is no public `RegisterControl`, arbitrary custom-canvas slot, or docking
-API in 1.2.1. If the existing components do not express a reusable capability,
+API in 1.4.0. If the existing components do not express a reusable capability,
 add it in the shared library and document it there.
 
 ## Files and bridge images
@@ -1119,7 +1140,7 @@ reference in the text, as above, so the agent knows which file to read. An empty
 message with only this Lua `files` argument is rejected; the native/browser
 composers supply their own attachment message text.
 
-Saved text attachments support up to 2 MiB per file. These are files in the
+Saved text attachments support up to 10 MiB per file. These are files in the
 executor workspace under `UAI/pastes/`, read with UAI file tools. A rejected send
 does not automatically delete a file already saved by the host. Preserve its
 reference for retry instead of creating a new duplicate on every attempt.
@@ -1146,7 +1167,7 @@ picker. Use the browser's existing attachment workflow.
 ### Browser embedding
 
 UI LIB is a Roblox library and cannot be imported as a JavaScript UI package.
-For a custom browser front end, start from [bridge/README.md](../bridge/README.md)
+For a custom browser front end, start from [bridge/README.md](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/bridge/README.md)
 and the implementation in `bridge/`: connection/authentication, snapshots,
 commands, upload ownership, and relay behavior are a separate integration.
 Keep conversation IDs and issued attachment references associated with the
@@ -1279,14 +1300,14 @@ Use these source boundaries when a supported host API is insufficient:
 | `docs/UI_LIBRARY.md` | Canonical UI API and generated agent reference input |
 | `tools/build_ui_lib.js`, `tools/bundle.lua`, `tools/build_site.js` | Distribution and generated references/catalog |
 
-Read [SPEC.md](../SPEC.md) before changing client source. Runtime modules use
+Read [SPEC.md](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/SPEC.md) before changing client source. Runtime modules use
 `return function(env) ... end` and `env.require("module/path")`. Keep the
 LuaJIT-compatible Luau dialect and the separation between runtime state and
 presentation. In the UI library, use its own factory environment; it is
 independent of the full client's `env`.
 
 For a new reusable control, follow
-[Extending UI LIB](UI_LIBRARY.md#extending). Define validation, methods, keyboard
+[Extending UI LIB](Project-UAI-UI-LIB#extending). Define validation, methods, keyboard
 and touch behavior, state import/export, reduced motion, and ownership alongside
 the visual implementation. Public APIs belong in the canonical guide and
 examples, so the generated `ui_library_docs` reference stays usable by agents.
@@ -1328,7 +1349,7 @@ local source downloads, and a simulated provider. It needs no API key, external
 inference, browser automation, or image verification. It checks loading/reuse,
 tool validation/approval, model/view behavior, requests, and cleanup. Compile new
 example chunks and generated bundles with the official Luau compiler when it is
-available. Follow the full [native testing guide](CODE_WORKSPACE_TESTING.md) for
+available. Follow the full [native testing guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/CODE_WORKSPACE_TESTING.md) for
 broader runtime or native UI changes.
 
 Offline behavior and compilation do not establish native Roblox layout, touch,
@@ -1370,7 +1391,7 @@ verification. Never edit generated bundles or embedded guide output directly.
 | A `.png` attachment is invisible to the model | Use the bridge image-upload flow and a vision-capable provider/model |
 | Sidebar profile is absent on a phone | Compact/short layouts intentionally omit it to preserve control space |
 
-For API-specific questions, use [UI_LIBRARY.md](UI_LIBRARY.md),
-[PROVIDER_COMPATIBILITY.md](PROVIDER_COMPATIBILITY.md), and
-[bridge/README.md](../bridge/README.md). Source links in this guide identify the
+For API-specific questions, use [UI_LIBRARY.md](Project-UAI-UI-LIB),
+[PROVIDER_COMPATIBILITY.md](Provider-compatibility-and-WebSockets), and
+[bridge/README.md](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/bridge/README.md). Source links in this guide identify the
 current implementation when extending beyond the documented integration surface.

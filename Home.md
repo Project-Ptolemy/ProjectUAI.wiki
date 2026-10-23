@@ -4,12 +4,77 @@ A universal AI agent that runs inside a Roblox client. It works in any game,
 with Chat Completions and Anthropic Messages endpoints, including compatible
 local servers and relays.
 
-**Version 2.0.5 — September 27, 2026.** Long chats render nearby text in
-chunks and suspend their view while minimized. Browser attachments now send real
-image content to vision-capable models. UI LIB v1.2.0 adds a sidebar player/game
-profile, text navigation with its drawn mark and window-control glyphs, and owned,
-reversible motion.
-See the [release notes](CHANGELOG.md) and [UI library guide](docs/UI_LIBRARY.md).
+**Project UAI 3.6.6 — October 23, 2026: a provider gallery and a clearer queue.**
+Adding a provider opens a searchable gallery with Recommended, Paid and Local
+tiers. Each card describes the route and what access costs, hybrid services are
+labelled by their free half, and choosing a card seeds the editor with its URL,
+protocol and auth style. The catalog grows to 66 presets, led by Project UAI Free,
+AgentRouter, OpenCode Zen, OpenRouter and OpenCode Go. Queued follow-ups open as
+**Up next** with numbered cards and per-message controls, and Settings opens from
+one sidebar row. The client is 3.6.6; the bridge remains `bridge-v3.6.6`, and the
+Windows and Android downloads remain 3.6.5 until their own builds.
+
+The apps retain verified automatic downloads and updates.
+The public page has a responsive white monochrome design with an interactive 3D
+centerpiece and animated SVGs, with pause controls and reduced-motion support.
+Bridge responses put the answer first, with tools and thinking grouped into
+expandable activity. OpenCode discovery covers more installed CLI layouts and
+reports useful setup guidance. The redesigned Android companion makes starting
+and checking the connection simpler, and accepts compressed message submissions
+that previously failed JSON decoding after pairing. Both apps retain verified
+automatic updates, and Android installation still requires confirmation.
+
+Start chatting with **Project UAI Free** without supplying an API key. It is the
+default when no provider is configured. Its adaptive router measures small tool
+requests and prefers verified fast HCNSEC models when compatible; otherwise it
+keeps the provider's `auto` route. Free models have rounded green outlines.
+Thank you for continuing to use and support Project UAI. Capacity and response
+speed vary; more free providers may become available soon. Join
+[our Discord](https://discord.gg/9xYyyYuKap) for help, provider news and updates.
+
+OpenCode's direct desktop workaround uses the verified desktop identity and keeps
+its required compatibility tool declarations, without requiring the bridge. The Windows
+bridge adds an optional path through an installed OpenCode CLI server; the CLI
+binary is not packaged. **Mobile OpenCode requires the UAI Relay app from Discord**;
+install and start the app, then connect it in UAI. The retired OpenCode proxy is
+removed; only AgentRouter uses the proxy's proper domain. Saved OpenCode proxy URLs
+migrate back to Zen.
+
+Go subscribers choose the separate **OpenCode Go** preset at
+`https://opencode.ai/inference/go/v1` and a key from their subscribed OpenCode
+workspace. Go keeps its own catalog and routes; the optional free CLI backend
+does not intercept it. Subscription and workspace region refusals identify the
+setting to check. See [provider setup](Provider-compatibility-and-WebSockets).
+
+The client is 3.6.6, the bridge is `bridge-v3.6.6`, and the Windows desktop and
+Android companion remain 3.6.5.
+UI LIB remains 1.4.0 and SDK 1.0.0.
+Model pricing and context/reply limits use a refreshed provider-specific catalog;
+included Project UAI Free access is counted at zero cost.
+See the [release notes](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/CHANGELOG.md), [script development manual](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/SCRIPT_DEVELOPMENT.md)
+and [UI library guide](Project-UAI-UI-LIB). The client exposes the scripting
+manual through `scripting_docs`: start with `quickstart`, then read only the
+sections relevant to the task. It covers exact tool calls, writing and checking
+saved scripts, debugging, cleanup and decompilation.
+
+New configurations default to **Low** reasoning effort for faster responses. Existing
+saved effort stays unchanged; choose **Settings → Agent → Effort → Low** to lower
+it. The model modal edits the same global effort setting, including for other
+models when **Options → Reasoning support** is enabled. The Thinking row estimates
+visible text only. A long retained trace is labelled
+**Excerpt**, not a 5,999-token model limit. See [provider behavior](Provider-compatibility-and-WebSockets).
+See [3.6.6 verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.6.6.md),
+[3.6.5 verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.6.5.md),
+[bridge 3.6.2 verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.6.2.md),
+[3.6.1 verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.6.1.md), [3.6.0 verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.6.0.md),
+[mobile research](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/OPENCODE_MOBILE_RESEARCH.md) and
+[companion update checks](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/companion/UPDATES.md). Native Android, mobile executor
+behavior, phone tool execution/replay and background survival remain unverified;
+the successful OpenCode text/tool/replay probes used the companion's Java HTTP
+library on Windows. A user later confirmed OpenCode inference on a Delta Android
+phone through the UAI Relay app, so mobile OpenCode now requires that app from Discord.
+The [3.3.5 verification record](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_3.3.5.md) retains earlier bridge checks,
+and the [3.0.0 audit ledger](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/AUDIT_3.0.0.md) retains its module and tool coverage.
 
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/Project-Ptolemy/ProjectUAI/main/dist/uai.lua"))()
@@ -35,7 +100,7 @@ workspace files, and skill files are separate from configuration.
 
 ## What it is
 
-**Our own script UI library.** [Project UAI UI LIB](docs/UI_LIBRARY.md) provides
+**Our own script UI library.** [Project UAI UI LIB](Project-UAI-UI-LIB) provides
 standalone, responsive windows and a complete set of script controls using UAI's
 visual language. Agents read its bundled `ui_library_docs` reference and write
 declarative controls plus application logic. The library handles layout, input,
@@ -46,10 +111,10 @@ The existing agent client interface is unchanged.
 local UI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Project-Ptolemy/ProjectUAI/main/dist/uai-ui.lua"))()
 ```
 
-See the [starter](ui-lib/examples/starter.lua), [component showcase](ui-lib/examples/showcase.lua),
-[full API and application guide](docs/UI_LIBRARY.md), and
-[complete assistant workbench](examples/embedding/README.md).
-The [embedding reference](docs/EMBEDDING.md) covers host scripts, custom UIs,
+See the [starter](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/ui-lib/examples/starter.lua), [component showcase](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/ui-lib/examples/showcase.lua),
+[full API and application guide](Project-UAI-UI-LIB), and
+[complete assistant workbench](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/README.md).
+The [embedding reference](Embedding-SDK) covers host scripts, custom UIs,
 sessions, tools, hooks, providers, state binding, and cleanup.
 
 **Embedding SDK 1.0.0.** Load the client with `{ ui = false, reuse = true }` to
@@ -58,8 +123,8 @@ owned integration scopes and requests with structured results, cancellation,
 completion callbacks, and optional waiting. Open named conversations without
 changing the user's selection, and explicitly mount the app when needed with
 `uai.show(...)` or `uai.openSession(id)`. Start with the
-[UI-free SDK example](examples/embedding/sdk.lua) and
-[SDK quickstart](docs/EMBEDDING.md#sdk-quickstart). Providers and permissions remain
+[UI-free SDK example](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/sdk.lua) and
+[SDK quickstart](Embedding-SDK#sdk-quickstart). Providers and permissions remain
 shared client settings; runtime capabilities still depend on the host.
 
 **A real agent loop.** Streaming, parallel tool calls, retry with backoff that
@@ -75,7 +140,15 @@ falling back. Repeated compactions merge the previous summary, and a failed summ
 request preserves earlier facts. Open **Message options → Context breakdown** for a
 colored usage bar, category totals, model window, and compaction point. Compaction
 notices show the estimated token reduction. Individual saved facts can be deleted
-in **Settings → Skills → Memory**.
+in **Settings → Skills → Memory**. Prompts include a bounded index of saved memory
+keys; `memory_read` retrieves relevant values by exact key or search, with
+continuation offsets for longer results. Old workaround notes stay available
+without being injected as instructions into every request.
+
+The shared prompt favors direct action and focused verification. Specialized
+workflow sections follow each conversation's available tools; routine work needs
+no mandatory task list or delegation. This reduces prompt overhead without
+lowering the configured model context window or changing permissions.
 
 A turn stops after twenty-four tool rounds by default, which is there to catch a
 runaway rather than to end the work; **Unlimited tool calls** in Settings removes
@@ -87,15 +160,24 @@ too, so a delegated job runs until it answers instead of coming back with "I rea
 this session's step limit before finishing".
 
 **Any provider.** A provider is a base URL, an auth style, a key and a model.
-Presets exist for the common hosts -- with HCNSEC, AgentRouter, and OpenCode Zen featured as
-starting points in the providers panel -- and "Custom endpoint" takes anything
-that speaks `/v1/chat/completions` -- a relay, a self-hosted vLLM, Ollama on
-localhost. Model lists are never guessed: they come from `GET /v1/models` or from
-you typing one in.
+**Add a provider** opens a gallery of 66 presets with three tiers -- Recommended,
+Paid and Local -- and a search field that spans them. Recommended leads with
+Project UAI Free, AgentRouter, OpenCode Zen, OpenRouter and OpenCode Go; hybrid
+services are labelled by their free half rather than as paid, and "Custom endpoint"
+takes anything that speaks `/v1/chat/completions` -- a relay, a self-hosted vLLM,
+Ollama on localhost. Model lists are never guessed: they come from
+`GET /v1/models` or from you typing one in.
+
+**Project UAI Free** is ready when no provider is configured. Add it later from the
+Recommended tier, or from the start card's Project UAI Free row; existing providers
+and personal keys stay as configured. AgentRouter can recover from explicit
+unauthorized-client errors using the
+[Project UAI proxy](Provider-compatibility-and-WebSockets#automatic-unauthorized-client-recovery).
+The proxy receives the provider key and request and has a shared limit of 90,000
+requests per day; the resulting Base URL remains editable.
 
 AgentRouter uses the Anthropic Messages API and always sends its required Claude
-Code identity. Registration requires a GitHub account at least one year old; its
-recommended model is `deepseek-v4-flash`.
+Code identity. Registration requires a GitHub account at least one year old.
 
 **The Claude Code identity.** Providers that enable this compatibility identity carry
 `User-Agent: claude-cli/<version> (external, cli)`, `x-app: cli` and the
@@ -112,6 +194,23 @@ search and page reading, players, your character, raycasts and lighting and the
 camera, remotes (discover, fire, watch), on-screen interfaces, diagnostics, place
 and account metadata, plus the agent's own task list, memory, searching and
 reading its earlier conversations, and subagent dispatch.
+
+**Network and payload capture.** `net_capture` observes a loader's executor and
+game HTTP, `HttpService` calls, `loadstring`/`load`/`require` chunks and queued
+code with fixed forwarding hooks. It records bounded request/response bodies,
+redacts credentials, links a response to the chunk it produced, flags code-like
+responses that never compile, and excludes UAI's own traffic. Stop restores the
+hooks; nothing is rewritten, replayed or executed by the capture. See
+[the capture guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/NET_CAPTURE.md).
+
+**Tool profiles, evidence and support.** The default **All tools** profile keeps
+the complete catalogue. Leaner profiles declare a core set for a smaller request,
+while `tool_search` lists, describes and calls every hidden tool with the same
+permissions and conversation scope. Large tool results (8 KiB+ by default) are
+retained in a per-conversation evidence ledger (`evidence` list/search/read) so
+compaction does not lose the full receipt. `support_bundle` writes a local, redacted diagnostic
+file for bug reports, excluding keys, memory, conversation text, file contents
+and captured payloads. See [the tool context guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TOOL_CONTEXT.md).
 
 **Code workspace — v1.7.0, September 24, 2026.** Open **Code** and
 choose Editor, Files, Explorer, Remotes, Output, History, Library, or Game changes.
@@ -161,8 +260,8 @@ copy/export. Hooked traffic is labelled `hooked_unknown` unless attribution has
 been verified; routing probes do not invoke the predecessor, but network behavior
 depends on the host. Stop can retain an inert forwarding wrapper.
 
-See [the native feature contract](docs/NATIVE_CLIENT.md) for current features and
-limits and [the native testing guide](docs/CODE_WORKSPACE_TESTING.md) for
+See [the native feature contract](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/NATIVE_CLIENT.md) for current features and
+limits and [the native testing guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/CODE_WORKSPACE_TESTING.md) for
 desktop/mobile/gamepad scenarios. Native input, hook forwarding and performance
 require Roblox client validation.
 
@@ -172,8 +271,17 @@ scanning without changing the inference provider's speed.
 The prompt asks for successive batches of normally 1–4 independent calls, with
 results inspected between batches. Tool-call limits and concurrency stay unchanged.
 
+**Script projects.** Stage modular scripts with `project_scaffold`, inspect their
+file hashes and dependencies with `project_map`, and apply coordinated edits with
+`project_patch`. `script_analyze` reports syntax/dependency diagnostics;
+`project_build` exports one runnable Lua file; `script_test` runs declared cases
+through the managed client engine. Proposals include temporary, conditional
+recovery checkpoints. See [the script project guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/SCRIPT_PROJECTS.md) for
+the manifest, test API and limits. These are native tools, without an LSP or an
+isolated test process.
+
 **Long inputs are files.** Inputs over 8,000 UTF-8 bytes are saved intact under
-`UAI/pastes/`, up to 2 MiB per file. The AI receives a compact path reference and
+`UAI/pastes/`, up to 10 MiB per file. The AI receives a compact path reference and
 reads relevant sections with `file_read`, `file_read_many`, or `file_search`.
 Saved-paste reads return at most 6,000 source bytes per slice with continuation
 offsets. Ordinary messages stay inline. A large paste becomes an attachment while
@@ -277,18 +385,20 @@ collapsed; consecutive trace updates share a disclosure until a tool separates t
 The model picker keeps search and selection stable, and its provider selector and
 the composer's model chip size to their actual labels.
 
-**Mobile layout.** Built for landscape play: a compact header and multiline
-composer leave room for chat and the game, with 44px touch targets. Enter adds a
-line; the Send button submits. Expand the composer for a longer draft, or use
-Message options for models, attachments and context. The app menu has searchable
-conversation history, direct opening and separate rename/delete controls.
-Settings use a category picker and a full-width form.
+**Mobile layout.** The desktop header, sidebar, welcome view, composer, Quick Chat
+and Code tabs share one structure at 55% layout dimensions, spacing and radii
+before density settings. Controls have a 15px minimum, text starts at 10px before
+text scaling, and standard icons at 12px. Enter adds a line; the Send button
+submits. Expand the composer for a longer draft, or use Message options for
+models, attachments and context. The sidebar and app menu keep conversation
+search. Settings categories and providers reflow between columns and scrolling
+strips while preserving their mounted forms.
 
-Drag the title to move the panel, use the header grip to resize it, or expand it
-to fill the available screen. Landscape and portrait remember separate placements.
-Rotation preserves drafts, selections and open forms; the keyboard temporarily
-lifts the panel and keeps focused fields in view. The launcher returns when the
-panel is minimized. Desktop layout and geometry remain independent.
+Auto keeps a compact placement; Sheet, Panel and Window select bottom, right
+and centred placement, with separate saved positions. Drag the title to move,
+use the corner grip to resize, or expand to fill the available screen. Rotation
+preserves drafts, selections and open forms; the keyboard temporarily lifts the
+window and keeps focused fields in view. The launcher returns when minimized.
 
 **Managed in-game chat loops.** Ask for a quiz, rotating announcements, or keyword
 replies. `quiz_bot`, `auto_chat`, and `auto_reply` return a background job immediately;
@@ -450,11 +560,11 @@ provider has left, and the extra headers, body fields and query parameters the r
 sends. The API key is never rendered: it is set through a prompt and shown as its last
 four characters.
 
-The layout follows the live viewport rather than a boot-time guess: a bottom sheet
-on a phone, a full-height dock on a tablet or in portrait, a floating resizable
-window on a desktop, a large centred panel on a console. It re-lays-out on rotation
-and resize, lifts above the on-screen keyboard, respects `ReducedMotionEnabled`, and
-uses 44px hit targets on touch and 28px with a pointer.
+The layout follows the live viewport: compact desktop controls on handhelds,
+a floating resizable window on a desktop, and a large centred panel on a console.
+It reflows on rotation and resize, lifts above the on-screen keyboard, and
+respects `ReducedMotionEnabled`. Handheld placement follows the selected Auto,
+Sheet, Panel or Window mode.
 
 ## Layout
 
@@ -546,7 +656,12 @@ Luau compiler, then run a scenario file through the same offline harness:
 lune run test/lune_runner.luau test/mobile_ui.lua
 lune run test/lune_runner.luau test/mobile_workflows.lua
 lune run test/lune_runner.luau test/shared_ui_layout.lua
+lune run test/luacid_fallback.luau
 ```
+
+The last check needs only Lune. It compiles the vendored luacid asset with real
+Luau, which the LuaJIT harness cannot, and verifies the fallback installs
+through its pinned environment and calls the service as the client expects.
 
 These checks use mocked Roblox services. They verify code, geometry and
 interactions, but do not render native Roblox text or GUI layouts.
@@ -578,6 +693,20 @@ The check mode does not write files. Static checks verify HTML structure, local
 links, accessibility references, copy targets, catalog coverage, and publishing
 parity without opening a browser or loading media.
 
+For focused browser checks, install Playwright and its Chromium browser outside
+this repository. Point `PLAYWRIGHT_MODULE` at that installation's package directory:
+
+```powershell
+$env:PLAYWRIGHT_MODULE = 'C:\path\to\node_modules\playwright'
+node test/site_browser.js
+```
+
+The browser gate checks navigation and focus, exact loader copying and clipboard
+fallback, catalog filters, official release targets, responsive geometry, reduced
+motion, canvas pause/fallback, and usable content without JavaScript. Set
+`UAI_SCREENSHOTS` to a directory to save review images. Downloads are checked as
+links; the test does not fetch release binaries.
+
 For manual browser review, check narrow and wide layouts, 200% zoom, keyboard
 navigation and Escape, repeated copying and denied clipboard access, search with
 no results, clearing filters, and video playback. The catalog and navigation
@@ -585,14 +714,24 @@ remain usable without JavaScript; only search and copy controls need it.
 
 ## First run
 
-The interface opens with a floating orb. There is nothing configured, so the
-conversation says so and points at the inference configuration. Add an endpoint,
-fetch its models or type one, and send a message.
+Project UAI Free is ready on a fresh install. Open Chat and send a message, or
+add your own connection in Providers: choose a provider in the gallery or enter a
+base URL, then enter its authentication details and fetch or type an exact model
+ID. Shared free capacity and speed can vary; existing provider choices stay
+intact.
 
-Permissions default to **Ask first**: reads run freely, anything that changes the
-game waits for you, and the prompt shows the arguments -- which for `run_luau`
-means the code. Read only, Auto and Allow everything are the other three modes, and
-the chip under the composer always names the one in force.
+The introduction opens once when the interface is visible and ready, waiting
+while a dialog, text field or request is active. Its six short pages cover Chat,
+the workspace, providers, permissions and optional community support, with direct
+links to Chat and Providers. Close it any time; **Tutorial** in the profile menu
+reopens it. A dismissed Add provider form keeps your draft for this client session;
+**Start over** clears it.
+
+New configurations default to **Allow everything**: reads, writes and execution
+run without approval unless a tool rule says otherwise. Existing saved access
+choices and rules are preserved. Read only, Ask first and Auto remain available;
+the chip under the composer names the active mode. Ask first shows a tool's
+arguments before changes or execution, including the code for `run_luau`.
 
 Nothing on disk until then, and only three things after: `config.json`,
 `sessions/<id>.json` per conversation, and `stats.json` for the activity counters.
@@ -602,8 +741,18 @@ first two entirely.
 ## Cowork: your browser workspace
 
 Cowork gives your Roblox conversation more room in the browser. Keep Roblox and
-its local bridge running on the same computer. **Node.js 18+** is required; there
-are no production npm dependencies.
+its local bridge running on the same computer. The [Windows desktop launcher](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/desktop/README.md)
+is a single [UAI-Bridge-3.6.5-win-x64.exe](https://github.com/Project-Ptolemy/ProjectUAI/releases/download/v3.6.5/UAI-Bridge-3.6.5-win-x64.exe)
+download. Open it directly,
+complete Node setup if needed using **Get Node.js** or an existing
+installation, click **Start Cowork**, and load the updated UAI script. It discovers the app on dedicated port
+**28791** and reconnects automatically after app restarts. The executable includes
+.NET, the bridge, browser assets and matching client, and prepares its embedded
+files automatically. Node.js is detected or installed separately; no ZIP extraction
+or adjacent supporting files are needed.
+
+For manual terminal setup, **Node.js 18+** is required; there are no production
+npm dependencies. An enabled manual bridge takes priority over desktop discovery.
 
 1. In Roblox, open **UAI → Cowork → Download bridge files**. Open a terminal in
    your executor workspace (the folder containing `UAI`) and run:
@@ -623,10 +772,15 @@ can download them. Node verifies the package and restores its real filenames.
 No manual renaming is needed. A failed download preserves the previous launcher.
 After restarting the bridge, use its new token and browser link.
 
-Choose **Web runtime** in Cowork for live responses when your provider supports
-streaming. **Game runtime** uses the provider connection in Roblox. Switch while
-work is idle. The provider deadline defaults to 180 seconds and can be changed
-in Cowork's advanced settings.
+Cowork selects **Web runtime** automatically on authenticated connection and
+restores **Game runtime** on disconnect. Bridged requests have no overall time
+limit or timeout setting; individual status polls remain short and recoverable.
+Stop cancels the original request without submitting it again.
+
+Bridge releases download automatically from GitHub and apply when work is idle.
+The desktop app also downloads its own updates and applies them on restart.
+Both verify package hashes and keep a working fallback. Existing desktop 1.0
+users need one manual download of the current executable to gain the updater.
 
 The browser includes conversations, provider/model controls, code attachments,
 permissions, tool forms, subagents, chat loops, memory, logs, exports and settings.
@@ -647,15 +801,42 @@ receipts and streamed replies reconcile without creating duplicate messages.
 
 The bridge binds to loopback, requires a token, checks browser origins, and loads
 local UI assets without a CDN. Full configuration exports include API keys;
-ordinary browser state does not. See the [bridge guide](bridge/README.md) for
+ordinary browser state does not. See the [bridge guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/bridge/README.md) for
 troubleshooting, limits, architecture, and organized Node/Lua/browser tests.
+
+## Android companion
+
+Install [UAI Relay 3.6.5](https://github.com/Project-Ptolemy/ProjectUAI/releases/download/v3.6.5/UAI-Relay-3.6.5.apk)
+on Android 8 or later, start the relay, and load the current UAI script in your
+executor. With Relay mode set to Auto, the client discovers and pairs with the
+companion on the same phone. The relay holds the provider connection while the
+executor makes short result polls. Long requests can continue beyond five minutes
+with the default unlimited setting; provider limits and explicit deadlines still
+apply. Each active request must keep polling: two minutes without its owner's
+polls cancels abandoned work.
+
+The companion checks official releases at startup and every 15 minutes while its
+process is alive. Compatible updates download automatically and pass package,
+version, size, hash and signing-certificate checks. Choose **Install update** when
+the relay is idle, then approve Android's installation prompt. Manual checks and
+downloads remain available if automatic downloads are disabled. Read
+[companion updates](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/companion/UPDATES.md) for interrupted-install recovery and the
+one-time transition from an old debug-signed APK.
+
+The relay does not provide a mobile executor. Its Android networking, background
+survival, installer and actual executor compatibility still require phone testing.
+OpenCode on mobile requires the **UAI Relay app from Discord**; install and start
+it, then connect it in UAI. **Project UAI Free** remains an alternative, or use
+another supported provider; [executor probes](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/companion/tools/README.md) can
+measure loopback and delayed-request behavior without provider credentials.
+See the [companion guide](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/companion/README.md) for setup and diagnostics.
 
 ## Embedding
 
 Use UI LIB by itself for a script-owned interface, or load the full client and
 connect your controls to its sessions and tools. Read the comprehensive
-[embedding guide](docs/EMBEDDING.md) and
-[runnable workbench example](examples/embedding/README.md).
+[embedding guide](Embedding-SDK) and
+[runnable workbench example](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/examples/embedding/README.md).
 
 ```lua
 local uai = loadstring(game:HttpGet(
@@ -672,9 +853,11 @@ agent to use them; prompt text alone does not install capabilities. The returned
 handle exposes `env`, `app`, `sessions`, `config`, `providers`, `tools`, `caps`,
 `bridge`, and `log`. Runtime methods use dots; UI LIB methods use colons.
 
-The full client always mounts its standard app. UI LIB is independent and mounts
-nothing until `CreateWindow`. A same-build client loader rerun toggles the live
-instance and ignores new context; reuse a saved handle or `getgenv().UAI` when
+The full client mounts its standard app unless `context.ui = false`. An explicit
+`show`, `toggle`, or `openSession` can mount it later. UI LIB is independent and
+mounts nothing until `CreateWindow`. A same-build client loader rerun toggles the
+live instance unless `context.reuse = true`, and ignores new context; reuse a saved
+handle or `getgenv().UAI` when
 attaching another view. Changed builds replace the client only after active and
 unsaved work is protected. Pin all bundle/module URLs to one reviewed commit SHA
 for reproducible host releases.
@@ -694,7 +877,7 @@ URL empty for normal provider connections. The gateway receives the provider's
 authentication headers. Connect/setup failures before sending can fall back to
 HTTP; once sending begins, an uncertain outcome cannot trigger a second request.
 
-See [Provider compatibility and WebSockets](docs/PROVIDER_COMPATIBILITY.md) for
+See [Provider compatibility and WebSockets](Provider-compatibility-and-WebSockets) for
 the protocol contract, local-server setup, provider matrix and offline coverage.
 Ollama, LM Studio, vLLM, llama.cpp and SGLang presets use their Chat Completions
 APIs. Authentication defaults to none for these local servers; select Bearer when
@@ -720,15 +903,19 @@ can still teach a smaller ceiling. Large prompts can still spend the request
 window uploading and prefilling; `agent.contextTokens` remains 1,000,000 by
 default and can be lowered when short replies also time out.
 
-Automatic compaction summarises the oldest turns before a request would cross the
-budget, and the budget adapts to the model: when its context window is known,
-compaction starts at **Compact at** (`agent.contextFraction`, 80% by default) of
-that window, with `agent.contextTokens` as the hard ceiling. Pressure includes
-estimated messages, the rolling summary, and the system prompt/tool schemas from
-the prepared request. Provider usage calibrates that overhead against the history
-actually sent; changing providers, endpoints or models does not reuse another
-measurement. The context breakdown shares this calculation, labels estimates,
-and shows partial totals until the first request is prepared.
+Automatic compaction writes a full handover -- goal, current state, decisions,
+exact paths and IDs, completed checks, open threads and what not to redo -- before
+a request would cross the budget. The budget adapts to the model: when its context
+window is known, compaction starts at **Compact at** (`agent.contextFraction`,
+80% by default) of that window, with `agent.contextTokens` as the hard ceiling.
+The folded messages are kept in a bounded conversation archive, and a short system
+line names it; `context_archive` lists, searches and pages exact earlier wording
+when the handover is not enough. Pressure includes estimated messages, the rolling
+handover, and the system prompt/tool schemas from the prepared request. Provider
+usage calibrates that overhead against the history actually sent; changing
+providers, endpoints or models does not reuse another measurement. The context
+breakdown shares this calculation, labels estimates, and shows partial totals
+until the first request is prepared.
 **Compact now**, in the composer's message-options menu, folds older turns on
 demand; the **Summarise old turns** switch turns the paid summary off while the
 conversation is still trimmed to fit. The composer shows a live context-window
@@ -774,19 +961,20 @@ write arguments are rejected instead of repairing them into a partial edit. If a
 provider reports that its tool batch hit the token limit, none of those calls run;
 the model receives results asking it to retry with smaller, complete calls.
 
-See [CHANGELOG.md](CHANGELOG.md) or **App menu → What's new** (also under **About**)
+See [CHANGELOG.md](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/CHANGELOG.md) or **App menu → What's new** (also under **About**)
 for the latest release notes. The in-game notes are bundled with the client;
 reload the updated bundle to see them. Updated notes restore the unread marker
 even when the client version stays the same.
 
 ## Skills
 
-The main and subagent prompts require reading every enabled skill before the first
-reply or other work in each new or resumed conversation. Skill bodies are read
-through `skills_read`; the inventory alone does not count. Long bodies and
-`skills_list` results have byte-offset continuations that fit the tool result
-budget. Restricted subagents can read skills without gaining skill-writing tools.
-Disabled skills are skipped, and unavailable or denied reads are reported once.
+Main and subagents read skills relevant to the task or explicitly requested by the
+user before applying them. Unchanged bodies still in context are reused; unrelated
+skills need no reads. The enabled inventory is bounded to 3 KiB and discloses omitted
+entries. Use `skills_list` for the full inventory and `skills_read` for bodies;
+both paginate within the tool result budget. Restricted subagents retain read-only
+skill access. Disabled skills are skipped; denied or unavailable reads are reported
+once. Needed bodies are reread when changed or removed by compaction.
 
 ## Unloading
 
@@ -811,4 +999,4 @@ settings are flushed before the tree goes.
 
 MIT. Do whatever you like with it, including commercially and in closed source --
 the only condition is that the copyright notice and permission notice travel with
-any substantial portion of it. See [LICENSE](LICENSE).
+any substantial portion of it. See [LICENSE](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/LICENSE).
