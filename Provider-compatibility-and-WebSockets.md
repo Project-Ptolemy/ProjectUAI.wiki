@@ -1,9 +1,10 @@
 # Provider compatibility and WebSockets
 
-Applies to **3.6.6**, October 23, 2026.
+Applies to **4.1.1**, November 22, 2026.
 
 UAI implements **Chat Completions**, **Anthropic Messages** and **Google Gemini**,
-plus a dedicated **Responses** path for supported OpenCode models. Custom
+plus a dedicated **Responses** path for five verified direct OpenAI IDs and
+supported OpenCode and AgentRouter models. Custom
 providers can select their matching protocol. This is protocol compatibility, not a guarantee that
 every model, server version, account or proprietary API works.
 
@@ -11,6 +12,52 @@ The compatibility checks use synthetic HTTP responses and socket events. They
 need no running models, API keys or paid inference. Live server availability,
 model quality, tool-call accuracy, executor networking and TLS are outside that
 coverage.
+
+## Provider setup and model discovery
+
+Initial use requires password setup or the explicit **Continue without encryption**
+choice before inference or discovery, including public no-key and free
+routes. With a vault, every execution requires unlock, including `ui = false`
+embedding. A saved unprotected-storage choice skips future password prompts and
+stores keys with reversible byte encoding. The gate preserves existing credentials
+for verified migration; see [API key security](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/API_KEY_SECURITY.md).
+
+The [individual setup guides](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/providers/README.md) cover provider migration,
+local/custom endpoints, key management and model discovery,
+along with Vercel AI Gateway,
+Perplexity Orchestrator, FriendliAI Model APIs, Venice, Nscale, Arcee AI and
+AI/ML API. Each guide names the exact preset, account/key requirements, catalog
+route and documented limits. Vercel's free-tier credits apply only to eligible
+models; the public catalog also contains paid models. AI/ML API's documented
+free tier is currently paused.
+
+Catalog discovery is separate from inference authentication and funding. Several
+providers expose public catalogs, so a successful fetch does not validate a key
+or establish access to every returned model. The provider editor and model menus
+support multiword search; refresh and manual entry stay available after an empty
+search. Query credentials are omitted from connection summaries and loading text.
+
+Generic model lists retain valid IDs without guessing capabilities from their
+names. Manual entry, selection and discovery accept one UTF-8 ID of at most
+160 bytes without control characters. Catalogs are bounded to 10,000 rows and
+report invalid or truncated entries. A successful empty refresh clears stale
+discovery without replacing manually saved choices. On four exact documented routes UAI reads an
+explicit API kind: AI/ML API `type: openai/chat-completions`, Vercel
+`type: language`, FriendliAI `mode: chat`, and Venice `type: text`. Explicit other
+kinds are omitted and the discovery note reports how many were hidden. Untyped
+entries and manually entered IDs remain available. These rules do not interpret
+vendor fields on custom hosts, alternate ports or different API paths. Chat
+compatibility still does not establish tools, vision or reasoning support.
+
+Cloudflare Workers AI keeps Chat Completions under
+`https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1`, but that prefix
+has no OpenAI `/models` endpoint. UAI fetches the account's
+[`/ai/models/search` catalog](https://developers.cloudflare.com/api/resources/ai/subresources/models/methods/list/)
+and uses each record's model `name`, omitting explicit tasks other than
+Text Generation. Discovery owns page/per-page parameters, retains the token and
+other configured queries, and reads at most ten pages or 10,000 rows. Custom
+origins and paths keep normal `/models` discovery. The inference URL and manually
+saved choices stay intact.
 
 Chat and Responses requests keep at most 128 tool declarations by default.
 When more tools are available, `uai_tool_catalog` exposes the remaining names,
@@ -66,31 +113,162 @@ socket/HTTP dispatch or execute a partially delivered tool call.
 
 ## Model prices and limits
 
-The October 15, 2026 catalog contains provider-specific text-token prices and
-context/reply limits. Models.dev supplies the main catalog, LiteLLM fills exact
-provider gaps, OpenRouter supplies its own route prices, and the installed
-OpenCode CLI supplies verified free-model limits. Metadata enriches discovered
-or manually entered models; it does not offer models the endpoint has not listed.
+The reviewed December 7, 2026 catalog contains 1,862 model entries across 15 providers,
+including provider-specific text-token prices and context/reply limits.
+Its source cutoff is **2026-12-07T15:22:23.555Z**. The committed snapshot retains
+30 provenance records from five catalog feeds and 25 reviewed primary references.
+[Models.dev](https://models.dev/api.json) supplies the main catalog, including
+OpenCode's current free-model limits; [LiteLLM](https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json)
+fills exact provider gaps. [OpenRouter](https://openrouter.ai/api/v1/models) and
+[Kilo](https://api.kilo.ai/api/gateway/models) supply their own route prices.
+[Cline's promotion feed](https://api.cline.bot/api/v1/ai/cline/recommended-models)
+establishes zero token rates for two exact free IDs. Metadata enriches discovered
+or manually entered models, and the endpoint supplies its own model list.
+
+OpenRouter retains 464 entries, including 453 with published text-token estimates.
+Kilo's 460 catalog entries apply only to its supported HTTPS gateway routes.
+Zero price placeholders without an explicit free flag remain unknown. Cline
+prices apply only to its reserved desktop bridge route, and the bridge still
+checks current free availability before every request. Promotions and account
+allowances can change after this dated snapshot.
+
+The current Cline promotions are `cline-free/nemotron-3.5-super-vl` and
+`nvidia/nemotron-3.5-lightning-free`.
 
 Prices are estimates in USD per million text tokens. Documented cache rates and
 long-context tiers apply to usage estimates. Special service tiers, request fees,
 image/audio charges, taxes and account discounts are outside these estimates.
 Unknown endpoint prices remain unknown, and a free route never sets the price of
-its paid counterpart. Included Project UAI Free access is zero cost; a personal
-HCNSEC key does not establish a known price.
+its paid counterpart. A personal key does not establish a known price.
 
-Maintainers refresh with `node tools/sync_pricing.js --refresh`, review
-`tools/data/model_metadata.json`, then generate with `node tools/sync_pricing.js`.
+Reviewed primary corrections live in `tools/data/model_official.json` and win
+only for their exact provider/model IDs. They do not infer snapshot names or
+reuse direct-provider prices on resellers.
+
+| Direct model | Input / output USD per million | Documented limits and rate conditions |
+| --- | --- | --- |
+| `gpt-6.2-astra` | 8 / 40 | 1,050,000-token window, 922,000 input, 128,000 output. Above 272,000 input tokens, 16 / 60 applies to the full request. |
+| `gpt-6.2-sol` | 2 / 10 | Same limits as Astra. Above 272,000 input tokens, 4 / 15 applies to the full request. |
+| `gpt-6.1-terra` | 1 / 5 | Same limits as Astra. Above 272,000 input tokens, 2 / 7.5 applies to the full request. |
+| `gpt-5.6-sol`, `gpt-5.6` | 5 / 30 | Same limits as Astra. Above 272,000 input tokens, 10 / 45 applies to the full request. |
+| `claude-fable-5-2`, `claude-mythos-5-2` | 8 / 40 | 1,000,000-token window and 128,000 output. Cache reads cost 0.2 and five-minute writes cost 10. Mythos requires eligible verified organizations. |
+| `gemini-4-carbon`, `gemini-4-argon` | 4 / 20 | Native nonstreaming requests have a separate 32,768 output limit. Argon API calls route to Carbon at the same rates from December 15. |
+| `gemini-4-neon` | 3 / 15 | 1,048,576-token window and 65,536 synchronous output. Implicit cache reads cost 0.15. |
+| `gemini-4-hydrogen` | 1.5 / 7.5 paid tier | Published account free allowances do not establish that every keyed request is free. |
+| `deepseek-flash`, `deepseek-v4-flash`, `deepseek-v4-flash-vision-exp`, `deepseek-v4-pro` | Unknown fixed estimate | 1,048,576-token window and 393,216 output. Rates depend on UTC peak hours and Chinese public holidays. |
+
+Terra's documented cache-read/write rates are 0.05 / 1.25 at base and 0.1 / 2.5
+above its input threshold, with 30-minute cache writes. Claude's one-hour cache
+writes and other special billing categories are outside the five-minute estimate.
+Direct GPT-5.6 Sol and Gemini 4 Carbon/Argon use the documented Standard rates
+after their November promotions ended. Reseller estimates retain their own
+published scope.
+
+OpenRouter's `min_prompt_tokens` boundary is inclusive. Its 272,000-token Terra
+tier therefore starts at 272,000, while the direct vendor's documented
+"above 272,000" tier starts at 272,001. Missing tier cache categories inherit
+the published base category. Duplicate or incomplete thresholds and unsupported
+conditions become unknown. OpenRouter's `minimax/minimax-m3.1-flash` and
+`tencent/hy3` use UTC schedules. Their catalog metadata includes model limits.
+
+Maintainers first capture and manually review the catalog feeds, primary model
+references and `tools/data/model_official.json`, including each receipt's HTTPS
+URL, SHA-256 and retrieval timestamp. The primary review day must match those
+captured UTC timestamps. Reuse reviewed captures without refetching them:
+
+```powershell
+node tools/sync_pricing.js --refresh --sources-dir refer/model-refresh-2026-12-07
+```
+
+That command verifies feed and primary-document bytes against their receipts and
+authored primary provenance, then writes only `tools/data/model_metadata.json`.
+For a new review, capture the new evidence and update the primary input first;
+plain `--refresh` fetches current catalog feeds and requires a matching primary
+review day. Review the resulting snapshot before generating Lua with
+`node tools/sync_pricing.js`.
 The refresh may include a sanitized CLI catalog using `--opencode-catalog <file>`
 and `--opencode-version <version>`. Inspect `src/provider/model_data.lua` before
 verification; `node tools/sync_pricing.js --check` checks freshness offline.
 Rebuild the client after any catalog change.
 
+The December 7 review used these primary model and request references.
+
+- [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra.md),
+  [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol.md),
+  [GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol.md)
+- [GPT-6.1 Terra model](https://developers.openai.com/api/docs/models/gpt-6.1-terra.md),
+  [release announcement](https://openai.com/index/introducing-gpt-6-1-terra/),
+  [OpenAI pricing](https://developers.openai.com/api/docs/pricing.md)
+- [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview.md),
+  [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview.md)
+- [Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon),
+  [Google pricing](https://ai.google.dev/gemini-api/docs/pricing),
+  [DeepSeek pricing and scheduled rates](https://api-docs.deepseek.com/quick_start/pricing)
+
+## Direct OpenAI Responses
+
+On the exact HTTPS `api.openai.com/v1` route, UAI proactively uses `/responses`
+for `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6-astra`, `gpt-6.1-sol`,
+`gpt-6.1-terra`, `gpt-6-sol` and `gpt-6-luna`.
+The saved API remains Chat Completions or its legacy default; standard port 443
+and full official `/chat/completions` or `/responses` URLs are supported.
+Endpoint replacement retains configured query parameters. Namespaced aliases,
+invented snapshots, alternate ports, custom paths/hosts and other API kinds do
+not inherit this routing. Existing GPT-5.6 and custom Chat routes keep their protocol.
+Direct raw `model` overrides must match the selected model; a mismatch fails
+before dispatch so returned opaque state cannot be saved under another model's scope.
+
+OpenAI documents tool calling through Responses for GPT-6.2 Astra and Sol,
+GPT-6 Astra, GPT-6.1 Sol and Terra. Sol 6 and Luna also need Responses for
+reasoning with tools. Direct requests default to `store=false`, follow the
+resolved streaming preference and request
+`reasoning.encrypted_content` in `include`, even when Show reasoning is off.
+Compatible raw include entries are retained. Human-readable reasoning summaries
+use `auto` only when enabled. The legacy UAI gateway socket is unavailable for
+these requests; they use HTTP or the selected bridge/companion transport.
+
+Effort uses `reasoning.effort`. The GPT-6.2 models, GPT-6 Astra and GPT-6.1 Sol
+accept low, medium, high, xhigh and max. Terra, Sol 6 and Luna also accept none.
+With reasoning enabled, unsupported sampling and logprob fields are omitted,
+including `message.output_text.logprobs` from include. An explicit manual sampling
+override remains effective.
+Tool definitions and named choices use the flat Responses shape. Function
+schemas default to `strict=false` so optional arguments remain optional;
+explicit strict settings survive. Documented and temporary output limits apply
+after raw provider/request overrides and after declaration-limit repair.
+
+The complete provider output array is copied and replayed in its original order,
+including encrypted reasoning and matching function calls, through normal context
+saves and reloads. Replay requires the same endpoint, query, protocol and model.
+Its persisted scope is a domain-separated SHA-256 comparison token; URL query
+credentials are never copied into that scope. A changed scope translates the
+ordinary conversation without replaying foreign opaque items.
+
+Each retained output array is limited to 256 items, 2 MiB encoded data, 16,384
+structure nodes, depth 16 and 256 fields per table. Malformed, cyclic or oversized
+saved state fails before dispatch. Invalid final output fails before returned
+tools can reach the agent. Incomplete streams, provider errors and uncertain
+transport outcomes retain the existing terminal no-replay behavior.
+
+- [Current GPT request compatibility](https://developers.openai.com/api/docs/guides/latest-model.md)
+- [Stateless encrypted reasoning and tool continuations](https://developers.openai.com/api/docs/guides/reasoning.md)
+
+## Current Anthropic thinking controls
+
+Direct `claude-fable-5-2` and `claude-mythos-5-2` Messages requests use adaptive
+thinking, omit unsupported sampling and offer five effort levels with high as
+the provider default. Provider default omits the effort override and keeps
+thinking enabled. On the exact official Anthropic route, disabled/budget thinking,
+`budget_tokens` and forced any/named tool choices are rejected during preparation
+before HTTP dispatch. Auto and None remain supported. Raw `params` and `extra`
+retain precedence and receive the same validation. Reseller IDs and custom routes
+retain their own request behavior.
+
 ## Image input
 
 PNG, JPEG and WebP attachments from the web bridge are delivered as actual image
 content: Chat Completions receives `image_url` data URLs, Messages receives
-base64 `image` blocks, Gemini receives native `inlineData`, and the OpenCode
+base64 `image` blocks, Gemini receives native `inlineData`, and the supported
 Responses path receives `input_image` blocks. Select a model and endpoint that support vision. Text-only
 models remain usable for conversations without image attachments.
 
@@ -130,7 +308,7 @@ An ordinary text reply does not prove tool support. Agent use also needs a model
 and context window large enough for the selected tools and conversation.
 
 Ollama's native `/api/chat` and `/api/generate`, OpenAI
-Realtime, generic Responses endpoints, legacy Completions, Bedrock's native API and other proprietary
+Realtime, unsupported Responses endpoints, legacy Completions, Bedrock's native API and other proprietary
 formats are not adapters in this client. Use a compatible surface or an external
 adapter. Known mismatched native paths produce an actionable diagnostic.
 
@@ -156,22 +334,42 @@ does not contain base64 picture data. Gemini's signed model parts persist with
 their exact signed boundaries and endpoint/model scope so a restored tool exchange
 can continue. Signatures from another model or endpoint are never reused.
 
-Documented Gemini 3 and Gemini 4 Argon effort controls map to native `thinkingLevel`; Gemini 2.5 uses
-`thinkingBudget`. **Provider default** omits the effort override. Gemini 3 native
-requests leave temperature at Google's recommended default unless explicitly set;
-the documented Gemini 3.6/3.7/3.8 Flash and Gemini 4 Argon models omit unsupported sampling parameters.
+Documented Gemini 3 and Gemini 4 effort controls map to native `thinkingLevel`.
+Gemini 2.5 uses `thinkingBudget`. **Provider default** omits the effort override.
+Gemini 3 and 4 native requests leave temperature at the provider default when
+unset. Gemini 3.6/3.7/3.8 Flash and Gemini 4 Carbon/Argon/Hydrogen omit
+unsupported sampling parameters.
 The model's Temperature handling control can explicitly select Auto, Send or Omit.
 Provider `params` and request `extra` accept native fields such as
 `generationConfig.thinkingConfig`; the final output ceiling still applies.
 
-Protocol references reviewed on 2026-10-17:
+The December 7 primary references distinguish the Gemini 4 native request limits.
+
+| Model | Shared token window | Streaming output | Native nonstreaming output | Effort / provider default |
+| --- | --- | --- | --- | --- |
+| `gemini-4-carbon` | 1,048,576 | 65,536 | 32,768 | low, medium, high / medium |
+| `gemini-4-argon` | 1,048,576 | 65,536 | 32,768 | low, medium, high / medium |
+| `gemini-4-neon` | 1,048,576 | 65,536 | 65,536 | low, medium, high, xhigh / high |
+| `gemini-4-hydrogen` | 1,048,576 | 65,536 | 65,536 | low, medium, high, xhigh / high |
+
+The Carbon/Argon nonstreaming clamp applies only to the exact native Google route.
+The adapter resolves global, record, request and forced transport streaming
+preferences before applying that limit. Both raw override layers remain bounded
+by the relevant model limit and any lower temporary output ceiling.
+
+Native protocol references were reviewed October 17, with the current Gemini 4
+model, thinking and pricing references reviewed December 7.
 
 - [GenerateContent REST API](https://ai.google.dev/api/generate-content)
 - [Native API discovery schema](https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta)
 - [Gemini 3 thinking and temperature guidance](https://ai.google.dev/gemini-api/docs/gemini-3)
 - [Gemini 3.8 thinking levels and parameter changes](https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8)
-- [Gemini 4 Argon thinking and parameter guidance](https://ai.google.dev/gemini-api/docs/latest-model)
 - [Thinking and signed response parts](https://ai.google.dev/gemini-api/docs/thinking)
+- [Gemini 4 Carbon model and native limits](https://aistudio.google.com/docs/models/gemini-4-carbon)
+- [Gemini 4 Argon model and native limits](https://aistudio.google.com/docs/models/gemini-4-argon)
+- [Gemini 4 Neon model and native limits](https://aistudio.google.com/docs/models/gemini-4-neon)
+- [Gemini 4 Hydrogen model and native limits](https://aistudio.google.com/docs/models/gemini-4-hydrogen)
+- [Current Gemini thinking levels](https://aistudio.google.com/docs/thinking)
 
 ## Preset routing matrix
 
@@ -185,16 +383,16 @@ service does not expose it or the key cannot list models, manual ids remain usab
 
 | Preset | Base path / host | Protocol | Default auth |
 | --- | --- | --- | --- |
-| Project UAI Free (HCNSEC) | `api.hcnsec.cn/v1` | Chat Completions | Bearer |
-| AgentRouter | `agentrouter.org/v1` | Messages | x-api-key |
+| OpenAI | `api.openai.com/v1` | Responses for the five documented direct GPT-6 IDs; other models retain Chat | Bearer |
+| AgentRouter | `agentrouter.org/v1` | GPT: Responses; others: selected protocol | x-api-key |
 | Anthropic Messages | `api.anthropic.com/v1` | Messages | x-api-key |
 | Google Gemini | `generativelanguage.googleapis.com/v1beta` | Native generateContent / streamGenerateContent | x-goog-api-key |
 | Azure AI Foundry | `<resource>.openai.azure.com/openai/v1` | Chat Completions | api-key |
 | Azure OpenAI (deployment path) | `<resource>.openai.azure.com/openai/deployments/<deployment>` | Chat Completions plus `api-version` | api-key |
-| OpenCode Zen | `opencode.ai/zen/v1` | Chat Completions; dedicated Responses lane when required | Bearer |
+| OpenCode Zen | `opencode.ai/zen/v1` | Chat Completions; Responses lane on protocol or tool/default-effort refusal when supported | Bearer |
 | OpenCode Go | `opencode.ai/inference/go/v1` | Model-specific Chat, Responses, Messages or Gemini | Bearer |
 
-The remaining presets cover OpenAI, OpenRouter, DeepSeek, Groq, Cerebras, Mistral,
+The remaining presets cover OpenRouter, DeepSeek, Groq, Cerebras, Mistral,
 Together, Fireworks, DeepInfra, Hyperbolic, Nebius, Novita, SambaNova, Moonshot,
 DashScope, SiliconFlow, Volcano Ark, Hunyuan, Qianfan, StepFun, Yi, Baichuan,
 Spark, Upstage, Reka, AI21, Cohere's compatibility layer, the Hugging Face
@@ -211,74 +409,90 @@ before a key exists. The tier is access, not capability: a free route and a paid
 one use the same adapters, and a successful model list never proves that an
 account, subscription or tool-calling model is available. A hybrid service — one
 with both a free and a paid half — is recommended and labelled with the free half
-rather than called paid: OpenCode Zen names its free desktop-CLI models,
+rather than called paid: OpenCode Zen names its free Chat API models,
 OpenRouter names its free model ids, and OpenCode Go separates its subscription
-from the free CLI catalog. Project UAI Free is labelled Included because its key
-is distributed with the client.
+from the free CLI catalog.
 
 ## Connection and response behavior
 
-### Project UAI Free
+### Retired community provider
 
-New users and configurations with no provider start with **Project UAI Free**,
-using included public HCNSEC access and its verified `auto` router. No personal API
-key or model entry is required. Existing providers and private credentials stay
-intact. Choose **Use Project UAI Free** to add it later. Thank you for your continued
-use and support of Project UAI; more free providers may become available soon.
+Release 4.1.1 retired Project UAI Free and the legacy HCNSEC preset. The client contains
+no shared credential, schedule gate or automatic free-routing probes. Migration
+removes community-only records and references, strips recognized historical
+community keys using one-way fingerprints, and converts legacy personal HCNSEC records
+to custom endpoints with their configuration retained.
 
-**Settings → Agent → Automatic free routing** is enabled by default and optional.
-Turn it off to stop background measurements and retain the selected provider model
-for future requests. An accepted request finishes on its existing route. When UAI
-selects a measured model, a conversation notice names it and gives this setting path.
-The provider may still perform its own routing when its selected model is `auto`.
+Load, save, replacement and import apply the same policy after credential decoding
+or authenticated vault unlock. Migration performs no network requests and never
+configures a replacement provider. If no enabled provider remains, Chat and Quick
+Chat retain their drafts and direct the user to provider setup. See
+[provider migration](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/providers/migration.md).
 
-With automatic free routing enabled, `auto` selected and the default Chat settings, UAI measures models in the
-background when you open the model picker or send an agent request. It discovers
-the live catalog, checks a small tool call and its result replay, and prefers the
-fastest verified candidate whose two responses each finished within ten seconds.
-The picker shows the latest synthetic probe time. The first request can use the
-provider's `auto` while measurements run; opening the picker warms selection
-without sending your conversation. Two workers check at most 32 advertised IDs;
-measurements last ten minutes and expire when connection/auth settings change.
+### OpenCode direct API, desktop and mobile
 
-The selected model must have a known context window large enough for the prepared
-request and reply. Images, unknown context limits and explicit provider body,
-query or socket settings keep their existing route. Selecting a model by name or
-using a personal key keeps that choice fixed. A slow or failed real response
-removes that candidate for later selections; it never launches a duplicate of
-the current prompt. The saved selector remains `auto`, and scoped API limit
-lessons still persist. Free choices have green rounded borders in model menus.
+Choose **OpenCode Zen**, **Chat completions**, and an exact supported free Chat
+model from discovery. The 4.1.1 client can authenticate those reviewed models
+with OpenCode's published public token; no personal key or connected bridge is
+required to prepare a direct request. Your own Zen key takes precedence and is
+required for paid API access. Paused/pinned keys, credential-storage guards and
+explicit custom authentication remain effective. Query, socket or mismatched
+model overrides do not silently switch to public access.
 
-**Ten seconds is a selection target, not a guarantee for a real request.** Longer
-prompts, tool catalogs, reasoning and shared load can take longer. Native probes
-use the active direct/relay lane and contain only a synthetic connectivity tool;
-they never execute it or include conversation data. See
-[the measured HCNSEC results](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/FREE_ROUTING_VALIDATION.md).
-Shared capacity changes, so requests may be fast, slow, rate limited or unavailable.
-Help, availability updates and community news: https://discord.gg/9xYyyYuKap.
+The direct workaround preserves the historically verified desktop identity,
+stable session aliases, wildcard Accept header, seven compatibility declarations
+and truthful system `<env>` context containing `Working directory: Roblox runtime`.
+These declarations authorize no host execution. The reusable
+[`bridge/opencode-transport.js`](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/bridge/opencode-transport.js) module supplies
+the scoped cipher-suite offer for standalone HTTPS clients; it needs no bridge
+server, CLI or Bun installation and retains certificate validation. The desktop
+bridge uses the same profile for its direct API requests. A personal Zen key keeps
+the request on that API route even when the optional CLI is available.
 
-### OpenCode desktop and mobile
+The [November 22 matrix](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/OPENCODE_4_1_1_VALIDATION.md) records each current free
+model's text, tool and result-replay outcome with public and test-key authentication.
+Ordinary HTTPS has different eligibility from the scoped profile. An executor
+whose HTTP implementation cannot offer that profile may still receive HTTP 429
+`FreeUsageLimitError`; a single working model does not establish other models or
+device transports. Current free Chat IDs stay on Chat even if older learned
+settings selected Responses. Historical Responses models retain their appropriate
+protocol; unsupported decision models are not claimed as Chat assistants.
 
-The direct desktop workaround uses the live-verified desktop User-Agent/client
-identity, timestamp-based session headers and wildcard Accept header, without a
-bridge. Required compatibility tool declarations and the Chat/Responses fallback
-are retained. Explicit custom headers stay effective. A free-tier refusal on desktop
-can still try Responses once. An
-explicit protocol refusal also retains that fallback. Required declarations remain
-present on direct and older bridge routes.
+On any OpenAI-compatible Chat route, a model can answer HTTP 400 because function
+tools conflict with its default `reasoning_effort` (for example `hy4-flash-free`),
+which happens even when the client omitted `reasoning_effort`. Omitting the field
+cannot lift a server-side default, so UAI never applies or remembers a
+`reasoning_effort` field-drop repair for that refusal. When Responses is eligible
+for the connection and model (personal key or catalog-advertised Responses
+support, never public Chat-only authentication), UAI retries on the Responses
+lane and remembers the lane only after a successful reply. Other OpenAI-style
+gateways (not Cline or websocket sockets, and not models whose catalog declares
+`responses` unsupported) get one bounded probe to `<baseUrl>/responses` on this
+exact refusal only; ordinary Chat 400s never probe `/responses`, and the lane is
+pinned for later turns only if that Responses call succeeds. If Responses is
+ineligible or its fallback also fails, UAI returns one clear explanation instead
+of repeating doomed Chat Completions requests. Free-usage refusals remain
+terminal and never switch lanes.
+
+A complete explicit free-usage refusal preserves its status and detail and ends
+that attempt without same-route backoff, key rotation or a protocol retry.
+Ordinary temporary 429 replies retain their normal retries. Older transport
+evidence is in the [November 2 investigation](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/OPENCODE_API_KEY_INVESTIGATION.md)
+and [October 15 validation](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/OPENCODE_3.2_VALIDATION.md).
 
 The desktop bridge adds an optional installed OpenCode CLI server path for its
 verified free-model catalog. Install OpenCode separately; Project UAI does not
 package its binary. See [desktop setup](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/desktop/README.md) and
 [live model verification](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/OPENCODE_3.2_VALIDATION.md). The bridge owns authenticated
-loopback access, temporary sessions and tool handoff to Roblox. CLI model discovery
-uses its authenticated bridge capability; without that capability normal direct
-model discovery remains available. Missing CLI and models outside its public catalog
-retain the existing direct HTTP route.
+loopback access, temporary sessions and tool handoff to Roblox. Client model
+discovery reads the official Zen API catalog even when an installed CLI is
+available. The CLI retains its separate authenticated free-model catalog for
+optional handoff. Missing CLI and models outside that catalog retain the existing
+direct HTTP route.
 
-**Mobile OpenCode requires the UAI Relay app from Discord**: install and start the
-app, then connect it in UAI. Project UAI Free remains an alternative for a
-mobile-compatible provider. A mobile free-tier
+For a mobile relayed request, install and start the **UAI Relay app from Discord**,
+then connect it in UAI. Native executor and Android transport require separate
+device verification. A mobile free-tier
 refusal does not retry Responses or a proxy. Share errors and get updates in
 [Discord](https://discord.gg/9xYyyYuKap).
 
@@ -470,7 +684,9 @@ can receive the UAI envelope above without an adapter.
 
 ## Offline verification
 
-Implementation and regression fixtures are written before running the tests.
+Manually audit source, snapshot, documentation and fixture inputs before building.
+Generate model data, rebuild the client and inspect generated outputs before
+running the tests. Implementation and regression fixtures are written before verification.
 The focused suites cover every catalog preset's routes/auth, JSON and SSE,
 tool-call/result replay, local compatibility failures, discovery races in both the
 model service and provider editor, scoped repairs, socket framing, cleanup and
@@ -481,13 +697,22 @@ luajit test/provider_compatibility.lua
 luajit test/provider_proxy.lua
 luajit test/provider_transport.lua
 luajit test/provider_editor.lua
-node tools/test_native.js
+node test/model_pricing.js
+luajit test/model_pricing.lua
+luajit test/direct_responses.lua
+luajit test/anthropic_current_models.lua
+luajit test/gemini_provider.lua
+node tools/sync_pricing.js --check
+node tools/test_native.js --verify-only
 ```
 
-The full native command rebuilds the bundle, checks generated artifacts, runs the
-main/focused suites and performance contracts, then compiles with official Luau.
+After reviewing build inputs, use `node tools/test_native.js --build-only` for
+the native build phase. Inspect the generated bundle, model data and guide
+references before running `--verify-only`. That verification phase checks generated
+artifacts, runs the main/focused suites and performance contracts, then compiles
+with official Luau.
 Results and any remaining limitations are recorded in
-[the native release report](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/NATIVE_COMPLETION.md).
+[the 4.0.0 external testing report](https://github.com/Project-Ptolemy/ProjectUAI/blob/main/docs/TESTING_4.0.0.md).
 
 Published protocol references consulted September 25, 2026:
 
